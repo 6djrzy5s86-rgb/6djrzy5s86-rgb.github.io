@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tesla OAuth-callback – Ladeøkonomi</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; color: #111; }
+    h1 { font-size: 1.4rem; }
+    p, li { line-height: 1.5; }
+    label { display: block; font-weight: 600; margin-top: 1.25rem; }
+    textarea { width: 100%; min-height: 5rem; font-family: ui-monospace, monospace; font-size: 0.9rem; padding: 0.5rem; }
+    .ok { color: #0a7; }
+    .warn { color: #a40; }
+    button { margin-top: 0.4rem; padding: 0.35rem 0.7rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Tesla-login er gennemført</h1>
+  <p>Denne side viser kun den adresse, Tesla sendte dig tilbage til. Kopiér koden nedenfor, og giv den til Ladeøkonomi. Den sendes ikke videre herfra.</p>
+  <p id="status" class="warn">Indlæser…</p>
+  <label for="full">Fuld URL</label>
+  <textarea id="full" readonly></textarea>
+  <button type="button" data-copy="full">Kopiér URL</button>
+  <label for="code">OAuth-kode (<code>code</code>)</label>
+  <textarea id="code" readonly></textarea>
+  <button type="button" data-copy="code">Kopiér kode</button>
+  <label for="state">State</label>
+  <textarea id="state" readonly></textarea>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code") || "";
+    const state = params.get("state") || "";
+    const error = params.get("error") || "";
+    const desc = params.get("error_description") || "";
+    document.getElementById("full").value = window.location.href;
+    document.getElementById("code").value = code;
+    document.getElementById("state").value = state;
+    const status = document.getElementById("status");
+    if (error) {
+      status.className = "warn";
+      status.textContent = "Tesla returnerede en fejl: " + error + (desc ? " — " + desc : "");
+    } else if (code) {
+      status.className = "ok";
+      status.textContent = "Koden er klar til at blive kopieret.";
+    } else {
+      status.className = "warn";
+      status.textContent = "Ingen kode i adressen endnu. Det er normalt, hvis du bare åbner siden direkte.";
+    }
+    document.querySelectorAll("button[data-copy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const el = document.getElementById(btn.getAttribute("data-copy"));
+        try {
+          await navigator.clipboard.writeText(el.value);
+          btn.textContent = "Kopieret";
+        } catch {
+          el.select();
+          document.execCommand("copy");
+          btn.textContent = "Kopieret";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
